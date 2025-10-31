@@ -1,0 +1,62 @@
+const express = require("express");
+const app = express();
+const cors = require("cors");
+app.use(cors());
+const products = [
+  { id: 1, name: "Laptop", price: 75000 },
+  { id: 2, name: "Headphones", price: 2500 },
+  { id: 3, name: "Keyboard", price: 1500 },
+  { id: 4, name: "Mouse", price: 800 }
+];
+app.get("/api/products", (req, res) => {
+  res.json(products);
+});
+const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React + Express Axios Demo</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 10px; margin: 10px 0; width: 250px; }
+  </style>
+</head>
+<body>
+  <div id="root">Loading...</div>
+  <script type="text/javascript">
+    const { useState, useEffect } = React;
+    function App() {
+      const [products, setProducts] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState(null);
+      useEffect(() => {
+        axios.get("/api/products")
+          .then(res => { setProducts(res.data); setLoading(false); })
+          .catch(() => { setError("Failed to fetch data"); setLoading(false); });
+      }, []);
+      if (loading) return React.createElement("h2", null, "Loading...");
+      if (error) return React.createElement("h2", { style: { color: "red" } }, error);
+      return React.createElement("div", null,
+        React.createElement("h1", null, "🛒 Product List"),
+        products.map(p =>
+          React.createElement("div", { key: p.id, className: "card" },
+            React.createElement("h3", null, p.name),
+            React.createElement("p", null, "💰 Price: ₹" + p.price)
+          )
+        )
+      );
+    }
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(React.createElement(App));
+  </script>
+</body>
+</html>
+`;
+app.get("/", (req, res) => res.send(html));
+const PORT = 5000;
+app.listen(PORT, () => console.log("Running at http://localhost:" + PORT));
